@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>发布管理 · 董家创新官网</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap">
+<script src="data/site-data.js"></script>
+<style>body{margin:0;background:#fcf9ef;color:#17283A;font:400 15px/1.8 'Noto Sans SC',sans-serif}main{max-width:760px;margin:0 auto;padding:64px 24px 96px}h1{font:600 36px/1.3 'Noto Serif SC',serif;color:#c4441c;margin:0 0 8px}a{color:#c4441c}
+.card{background:#fcefc4;border-radius:15px;padding:20px 24px;margin:20px 0}.row{display:flex;justify-content:space-between;border-bottom:1px solid rgba(122,52,22,.2);padding:8px 0}.row:last-child{border:0}
+button{font:600 15px 'Noto Sans SC',sans-serif;background:#c4441c;color:#fcf9ef;border:0;border-radius:500px;padding:12px 26px;cursor:pointer}button.alt{background:transparent;color:#c4441c;border:1px solid #c4441c}ol{padding-left:20px}code{background:#fff;padding:2px 6px;border-radius:6px}#msg{margin-top:12px;color:#c4441c;white-space:pre-line}</style></head>
+<body><main>
+<h1>发布管理</h1>
+<p>把你在这个网站里添加、修改、删除的内容，打包成一个发布文件，放进 GitHub 仓库后，所有打开这个网址的人（领导）就都能看到。</p>
+<div class="card"><b>当前这个浏览器里的内容</b><div id="cnt"></div></div>
+<button id="gen">生成发布文件 site-data.js</button> <button class="alt" id="clr">清空本浏览器的本地改动</button>
+<div id="msg"></div>
+<h2 style="font:600 22px 'Noto Serif SC',serif;margin-top:40px">怎么发布</h2>
+<ol><li>在你自己发布好的网址上添加内容（市场研究、产品策划、产品设计的“管理”里添加或导入包）。</li>
+<li>打开本页，点“生成发布文件”，会下载 <code>site-data.js</code>。</li>
+<li>到 GitHub 仓库的 <code>data</code> 文件夹，上传并替换同名的 <code>site-data.js</code>（Add file → Upload files，提交 Commit）。</li>
+<li>等 1–2 分钟，领导刷新网址就能看到你的内容，并且可以点“导出包”下载。</li></ol>
+<p>领导自己导入的包只保存在他自己的浏览器里，不会影响你的发布内容，也不会被别人看到。</p>
+<p><a href="index.html">← 返回首页</a></p>
+</main>
+<script>
+const KEYS=[["products","dj_products","产品设计 · 产品"],["plans","dj_plans","产品策划 · 方案"],["reports","dj_reports","市场研究 · 报告"]];
+function ls(k){try{const j=JSON.parse(localStorage.getItem(k)||"{}");return{add:j.add||{},del:j.del||{}}}catch(e){return{add:{},del:{}}}}
+function merged(name,k){const L=ls(k),base=(window.DJ_DATA&&window.DJ_DATA[name])||[],m={};base.forEach(x=>{if(!L.del[x.id])m[x.id]={...x}});Object.keys(L.add).forEach(id=>{m[id]={id,...L.add[id]}});return Object.values(m).sort((a,b)=>(a.ts||0)-(b.ts||0))}
+function show(){document.getElementById("cnt").innerHTML=KEYS.map(([n,k,t])=>`<div class="row"><span>${t}</span><span>${merged(n,k).length} 项</span></div>`).join("")}
+show();
+document.getElementById("gen").onclick=()=>{const o={};KEYS.forEach(([n,k])=>o[n]=merged(n,k));
+ const txt="/* 董家创新官网 · 发布数据（由 publish.html 生成） */\nwindow.DJ_DATA="+JSON.stringify(o)+";\n";
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/javascript"}));a.download="site-data.js";document.body.appendChild(a);a.click();a.remove();
+ document.getElementById("msg").textContent="已生成 site-data.js（"+(txt.length/1024/1024).toFixed(2)+" MB）。"+(txt.length>20*1024*1024?"\n文件偏大（>20MB），网页上传可能失败，请减少图片后再试。":"")+"\n请把它上传到仓库的 data 文件夹，替换原文件。"};
+document.getElementById("clr").onclick=()=>{if(!confirm("只清空本浏览器里还没发布的本地改动，已发布的内容不受影响。确定吗？"))return;KEYS.forEach(([n,k])=>localStorage.removeItem(k));show();document.getElementById("msg").textContent="已清空。"};
+</script></body></html>
